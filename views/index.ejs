@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMRC Maintenance Log (POC)</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { color: #d32f2f; } /* DMRC Redish color */
+        input, select, button { width: 100%; padding: 10px; margin: 10px 0; }
+        button { background-color: #28a745; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #218838; }
+        .log-entry { border-bottom: 1px solid #ddd; padding: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="card">
+    <p style="text-align:right">Logged in as: <strong><%= adminName %></strong></p>
+    <h2><%= title %></h2>
+    
+
+
+<div class="container">
+    <h2>Signal & Telecom Maintenance Log</h2>
+    
+    <input type="text" id="component" placeholder="Component Name (e.g., Signal Box 4)">
+    <select id="status">
+        <option value="Operational">Operational</option>
+        <option value="Maintenance Required">Maintenance Required</option>
+        <option value="Critical Fault">Critical Fault</option>
+    </select>
+    <button onclick="submitLog()">Submit Entry</button>
+
+    <h3>Recent Logs:</h3>
+    <div id="logList"></div>
+</div>
+
+<script>
+    // 1. Function to SEND data to your server (POST)
+    async function submitLog() {
+        const component = document.getElementById('component').value;
+        const status = document.getElementById('status').value;
+
+        const response = await fetch('http://localhost:5000/api/logs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ componentName: component, status: status })
+        });
+
+        const result = await response.json();
+        alert(result.message);
+        loadLogs(); // Refresh the list
+    }
+
+    // 2. Function to GET data from your server (GET)
+    async function loadLogs() {
+        const response = await fetch('http://localhost:5000/api/logs');
+        const logs = await response.json();
+        
+        const list = document.getElementById('logList');
+        list.innerHTML = ''; // Clear current list
+        
+        logs.forEach(log => {
+            const item = document.createElement('div');
+            item.className = 'log-entry';
+            item.innerHTML = `<strong>${log.componentName}</strong>: ${log.status} <br><small>${log.date}</small>`;
+            list.appendChild(item);
+        });
+    }
+
+    // Load logs when page opens
+    loadLogs();
+</script>
+</div>
+
+</body>
+</html>
